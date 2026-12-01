@@ -28,6 +28,10 @@
 
 稀疏度的含义：6,040 × 3,706 ≈ 2,240 万个格子里只有 100 万个有评分，95% 以上是空的。这决定了不能依赖稠密的协同过滤矩阵，而要用向量化的方式建模。
 
+**长尾分布**：评分最热的 100 部电影（占电影总数 2.7%）吃掉 18.31% 的评分，
+而单部最热电影仅占 0.34%。少数热门占据多数交互、海量冷门几乎无人覆盖，
+这一分布决定了后续负采样策略与冷门商品的学习难度。
+
 ## 评估指标
 
 - **Recall@K**：前 K 个结果里命中的 ground truth 数量 ÷ 该用户 ground truth 的总数。衡量「该召回的有没有捞回来」，是召回环节最核心的指标。
@@ -40,8 +44,8 @@
 
 - [x] 项目骨架、配置、日志（第 1 周）
 - [x] 数据加载与基础统计（第 1 周）
-- [ ] 按时间切分 训练 / 验证 / 测试（第 2 周）
-- [ ] 基线：随机 / 热门 / ItemCF（第 3 周）
+- [x] 按时间切分 训练 / 验证 / 测试（第 2 周）
+- [x] 基线：随机 / 热门 / ItemCF（第 3 周）
 - [ ] 双塔模型 + 负采样训练（第 4 周）
 - [ ] 消融实验（第 5 周）
 - [ ] FAISS / Annoy 检索与延迟测试（第 6 周）
@@ -63,8 +67,11 @@ curl -O https://files.grouplens.org/datasets/movielens/ml-1m.zip
 python3.14 -m zipfile -e ml-1m.zip .
 cd ../..
 
-# 4. 跑数据加载与统计
+# 4. 跑数据加载、统计与切分（生成 data/processed/ 三份 parquet）
 python -m recsys.data
+
+# 5. 跑防泄漏单测
+pytest -q
 ```
 
 预期输出：
@@ -75,18 +82,31 @@ python -m recsys.data
 电影数: 3706
 时间跨度: 2000-04-25 ... ~ 2003-02-28 ...
 稀疏度: 95.53%
+切分完成: train=988129 valid=6040 test=6040
+```
+
+```
+3 passed
 ```
 
 ## 目录结构
 
 ```
 two-tower-recall/
-├── configs/base.yaml   # 所有可调参数
-├── data/raw/           # 原始数据（不入库）
+├── configs/base.yaml   # 所有可调参数（数据、日志、切分）
+├── data/
+│   ├── raw/            # 原始数据（不入库）
+│   └── processed/      # 切分产物 train/valid/test.parquet（不入库，可用命令重新生成）
 ├── recsys/             # 项目代码包
 │   ├── __init__.py
-│   └── data.py         # 配置、日志、数据加载与统计
-├── tests/              # 单元测试（第 4 周）
-├── notebooks/          # 数据探索（第 2 周）
+│   ├── data.py         # 配置、日志、数据加载与统计
+│   └── split.py        # leave-one-out 按时间切分与 parquet 落盘
+├── tests/
+│   └── test_split.py   # 切分防泄漏三连单测
+├── conftest.py         # pytest 配置入口（把项目根加入模块搜索路径）
+├── notebooks/
+│   ├── eda.ipynb       # EDA 探索（草稿纸）
+│   └── data_report.md  # 数据报告：4 个结论
+├── NOTES.md            # 学习笔记
 └── requirements.txt
 ```

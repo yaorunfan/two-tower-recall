@@ -3,3 +3,6 @@ data:
 log:
   file: logs/app.log
   level: INFO
+split:
+  valid_size: 1      # 每个用户倒数第 2 条进验证集
+  test_size: 1       # 每个用户最后 1 条进测试集

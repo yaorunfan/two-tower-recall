@@ -41,9 +41,16 @@ def print_stats(df: pd.DataFrame) -> None:
 
 
 if __name__ == "__main__":
+    from recsys.split import split_by_user_time, save_splits
+
     cfg = load_config()
     setup_logging(cfg["log"]["file"], cfg["log"]["level"])
     logger.info("配置加载成功：%s", cfg["data"]["raw_dir"])
     logger.info("数据目录存在吗：%s", Path(cfg["data"]["raw_dir"]).exists())
     df = load_ratings(cfg["data"]["raw_dir"])
     print_stats(df)
+
+    train, valid, test = split_by_user_time(
+        df, cfg["split"]["test_size"], cfg["split"]["valid_size"])
+    save_splits(train, valid, test)
+    logger.info("切分完成:train=%d valid=%d test=%d",len(train), len(valid), len(test))
