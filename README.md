@@ -46,6 +46,8 @@
 - [x] 数据加载与基础统计（第 1 周）
 - [x] 按时间切分 训练 / 验证 / 测试（第 2 周）
 - [x] 基线：随机 / 热门 / ItemCF（第 3 周）
+- [x] valid / test 统一评估与指标表（第 3 周）
+- [x] 相似电影与单用户推荐检查脚本（第 3 周）
 - [ ] 双塔模型 + 负采样训练（第 4 周）
 - [ ] 消融实验（第 5 周）
 - [ ] FAISS / Annoy 检索与延迟测试（第 6 周）
@@ -70,8 +72,17 @@ cd ../..
 # 4. 跑数据加载、统计与切分（生成 data/processed/ 三份 parquet）
 python -m recsys.data
 
-# 5. 跑防泄漏单测
-pytest -q
+# 5. 运行全部测试：切分、指标、基线
+python -m pytest -q
+
+# 6. 运行三个基线的 valid / test 评估，保存结果表
+python -m recsys.evaluate
+
+# 7. 查看指定电影的相似电影
+python -m scripts.check_sim
+
+# 8. 查看用户1的推荐列表、推荐分数和命中情况
+python -m scripts.inspect_user
 ```
 
 预期输出：
@@ -86,27 +97,40 @@ pytest -q
 ```
 
 ```
-3 passed
+12 passed
 ```
+
 
 ## 目录结构
 
 ```
 two-tower-recall/
-├── configs/base.yaml   # 所有可调参数（数据、日志、切分）
+├── configs/
+│   └── base.yaml             # 数据、日志、切分配置
 ├── data/
-│   ├── raw/            # 原始数据（不入库）
-│   └── processed/      # 切分产物 train/valid/test.parquet（不入库，可用命令重新生成）
-├── recsys/             # 项目代码包
+│   ├── raw/                  # 原始数据，不提交到仓库
+│   └── processed/            # 切分产物，不提交到仓库
+├── recsys/
 │   ├── __init__.py
-│   ├── data.py         # 配置、日志、数据加载与统计
-│   └── split.py        # leave-one-out 按时间切分与 parquet 落盘
+│   ├── data.py               # 数据加载与统计
+│   ├── split.py              # 按用户时间切分
+│   ├── metrics.py            # Recall / HR / NDCG
+│   ├── baselines.py          # 随机、热门、ItemCF
+│   └── evaluate.py           # 统一训练、推荐与评估
 ├── tests/
-│   └── test_split.py   # 切分防泄漏三连单测
-├── conftest.py         # pytest 配置入口（把项目根加入模块搜索路径）
+│   ├── test_split.py         # 3个切分测试
+│   ├── test_metrics.py       # 5个指标测试
+│   └── test_baselines.py     # 4个基线测试
+├── scripts/
+│   ├── check_sim.py          # 查看相似电影
+│   └── inspect_user.py       # 检查用户1的推荐与答案
+├── results/
+│   └── baseline_metrics.md   # 实际运行的指标表
 ├── notebooks/
-│   ├── eda.ipynb       # EDA 探索（草稿纸）
-│   └── data_report.md  # 数据报告：4 个结论
-├── NOTES.md            # 学习笔记
+│   ├── eda.ipynb
+│   └── data_report.md
+├── conftest.py
+├── README.md                 # 项目说明
+├── NOTES.md                  # 学习笔记
 └── requirements.txt
 ```
