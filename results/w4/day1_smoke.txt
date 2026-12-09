@@ -1,0 +1,21 @@
+IDs shape: (4,)
+Embedding shape: (4, 3)
+Linear output shape: (4, 1)
+Predictions shape: (4,)
+Targets: [0.0, 1.0, 0.0, 1.0]
+Initial predictions: [-0.573097825050354, -0.1228761076927185, -1.258968710899353, -0.743309497833252]
+Initial loss: 1.553356
+Embedding weights require grad: True
+Gradient before backward: None
+First parameter before step: 0.336690
+Its gradient: 0.130593
+First parameter after step: 0.323631
+SGD update matches formula: True
+Embedding changed: True
+step=  1 loss_before_update=1.553356
+step= 10 loss_before_update=0.153065
+step= 50 loss_before_update=0.003702
+step=100 loss_before_update=0.000005
+Final predictions: [0.0037484169006347656, 1.0005183219909668, -0.0010541081428527832, 0.9981332421302795]
+Final loss: 0.000005
+Loss decreased: True
